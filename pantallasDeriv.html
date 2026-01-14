@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DERIV PAS - Pro Station</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #050608;
+            --panel-bg: #111418;
+            --accent-color: #ff444f;
+            --accent-hover: #d9363f;
+            --border-color: #2a2e35;
+            --text-main: #e1e1e1;
+            --text-dim: #848e9c;
+            --shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+
+        body, html {
+            margin: 0; padding: 0; height: 100%;
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            overflow: hidden;
+        }
+
+        /* Barra de herramientas Ultra Elegante */
+        .toolbar {
+            height: 56px;
+            background-color: var(--panel-bg);
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            border-bottom: 1px solid var(--border-color);
+            justify-content: space-between;
+            z-index: 1000;
+            position: relative;
+            box-shadow: var(--shadow);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            width: 24px;
+            height: 24px;
+            background: var(--accent-color);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 14px;
+            color: white;
+        }
+
+        .brand-text {
+            font-weight: 700;
+            font-size: 15px;
+            letter-spacing: 1px;
+            color: var(--text-main);
+        }
+
+        .brand-text span { color: var(--accent-color); }
+
+        .layout-controls {
+            display: flex;
+            background: #1c2026;
+            padding: 4px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-layout {
+            background: transparent;
+            border: none;
+            color: var(--text-dim);
+            padding: 6px 16px;
+            cursor: pointer;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-layout:hover { color: var(--text-main); background: rgba(255,255,255,0.05); }
+        .btn-layout.active { 
+            background: var(--accent-color); 
+            color: white;
+            box-shadow: 0 2px 8px rgba(255, 68, 79, 0.3);
+        }
+
+        /* Contenedor principal */
+        .chart-grid {
+            display: grid;
+            height: calc(100vh - 56px);
+            gap: 2px; /* Espaciado estilo terminal */
+            padding: 2px;
+            box-sizing: border-box;
+            background-color: var(--border-color); /* Color de las líneas divisorias */
+            transition: all 0.4s ease;
+        }
+
+        /* Layouts Dinámicos */
+        .layout-1 { grid-template-columns: 1fr; }
+        .layout-2 { grid-template-columns: 1fr 1fr; }
+        .layout-3 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+        .layout-3 #c3 { grid-column: span 2; }
+        .layout-4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+
+        /* Estilo de cada cuadro - PAS Style */
+        .chart-container {
+            background: var(--bg-color);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chart-container::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            border: 1.5px solid transparent;
+            pointer-events: none;
+            transition: border 0.3s ease;
+        }
+
+        .chart-container:hover::after {
+            border-color: rgba(255, 68, 79, 0.3);
+        }
+
+        /* Cabecera interna del gráfico */
+        .chart-header {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .asset-tag {
+            background: rgba(17, 20, 24, 0.85);
+            backdrop-filter: blur(8px);
+            padding: 4px 10px;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .expand-btn {
+            background: rgba(255, 68, 79, 0.15);
+            backdrop-filter: blur(8px);
+            color: var(--accent-color);
+            border: 1px solid rgba(255, 68, 79, 0.3);
+            padding: 5px 12px;
+            cursor: pointer;
+            font-size: 10px;
+            font-weight: 700;
+            border-radius: 4px;
+            text-transform: uppercase;
+            transition: all 0.2s ease;
+            pointer-events: auto;
+        }
+
+        .expand-btn:hover { 
+            background: var(--accent-color); 
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        iframe {
+            flex-grow: 1;
+            width: 100%;
+            height: 100%;
+            border: none;
+            background-color: var(--bg-color);
+        }
+
+        .hidden { display: none !important; }
+
+        .maximized {
+            grid-template-columns: 1fr !important;
+            grid-template-rows: 1fr !important;
+        }
+
+        #view-msg {
+            font-size: 12px;
+            color: var(--accent-color);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="toolbar">
+        <div class="brand">
+            <div class="brand-logo">D</div>
+            <div class="brand-text">PAS <span>STATION</span></div>
+        </div>
+
+        <div class="layout-controls">
+            <button class="btn-layout" id="btn1" onclick="setLayout(1)">1P</button>
+            <button class="btn-layout" id="btn2" onclick="setLayout(2)">2P</button>
+            <button class="btn-layout" id="btn3" onclick="setLayout(3)">3P</button>
+            <button class="btn-layout active" id="btn4" onclick="setLayout(4)">4P</button>
+        </div>
+
+        <div id="view-msg"></div>
+    </div>
+
+    <div id="grid" class="chart-grid layout-4">
+        <div class="chart-container" id="c1">
+            <div class="chart-header">
+                <div class="asset-tag">Terminal 01</div>
+                <button class="expand-btn" onclick="maximizeChart(1)">Enfocar</button>
+            </div>
+            <iframe src="https://charts.deriv.com/deriv"></iframe>
+        </div>
+        <div class="chart-container" id="c2">
+            <div class="chart-header">
+                <div class="asset-tag">Terminal 02</div>
+                <button class="expand-btn" onclick="maximizeChart(2)">Enfocar</button>
+            </div>
+            <iframe src="https://charts.deriv.com/deriv"></iframe>
+        </div>
+        <div class="chart-container" id="c3">
+            <div class="chart-header">
+                <div class="asset-tag">Terminal 03</div>
+                <button class="expand-btn" onclick="maximizeChart(3)">Enfocar</button>
+            </div>
+            <iframe src="https://charts.deriv.com/deriv"></iframe>
+        </div>
+        <div class="chart-container" id="c4">
+            <div class="chart-header">
+                <div class="asset-tag">Terminal 04</div>
+                <button class="expand-btn" onclick="maximizeChart(4)">Enfocar</button>
+            </div>
+            <iframe src="https://charts.deriv.com/deriv"></iframe>
+        </div>
+    </div>
+
+    <script>
+        let currentLayout = 4;
+
+        function setLayout(num) {
+            currentLayout = num;
+            const grid = document.getElementById('grid');
+            const containers = document.querySelectorAll('.chart-container');
+            const buttons = document.querySelectorAll('.btn-layout');
+            
+            grid.classList.remove('maximized', 'layout-1', 'layout-2', 'layout-3', 'layout-4');
+            grid.classList.add('layout-' + num);
+            
+            buttons.forEach(btn => btn.classList.remove('active'));
+            document.getElementById('btn' + num).classList.add('active');
+
+            containers.forEach((container, index) => {
+                container.classList.remove('hidden');
+                if (index >= num) {
+                    container.classList.add('hidden');
+                }
+                container.querySelector('.expand-btn').innerText = "Enfocar";
+            });
+            
+            document.getElementById('view-msg').innerText = "";
+        }
+
+        function maximizeChart(id) {
+            const grid = document.getElementById('grid');
+            const containers = document.querySelectorAll('.chart-container');
+            const target = document.getElementById('c' + id);
+            const btn = target.querySelector('.expand-btn');
+
+            if (grid.classList.contains('maximized')) {
+                setLayout(currentLayout);
+            } else {
+                containers.forEach((container) => {
+                    if (container.id !== 'c' + id) {
+                        container.classList.add('hidden');
+                    }
+                });
+                grid.classList.add('maximized');
+                btn.innerText = "Mosaico";
+                document.getElementById('view-msg').innerText = "Focus: T-0" + id;
+            }
+        }
+
+        setLayout(4);
+    </script>
+</body>
+</html>
